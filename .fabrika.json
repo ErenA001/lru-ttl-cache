@@ -1,0 +1,40 @@
+{
+  "name": "lru-ttl-cache",
+  "title": "LRUTTL: Sıfırdan LRU Önbellek Veri Yapısı (Hash Map + Çift Bağlı Liste) ve TTL Desteği",
+  "description": "A from-scratch Python LRU cache built on a hash map and a doubly linked list with O(1) get/put, optional per-entry TTL expiry, hit/miss statistics, and a memoization decorator.",
+  "features": [
+    "Elle yazılmış çift bağlı liste ve sözlük ile O(1) get, put ve delete işlemleri (collections.OrderedDict kullanılmadan)",
+    "Kapasite aşıldığında en az yakın zamanda kullanılan (LRU) öğenin otomatik çıkarılması",
+    "Öğe başına isteğe bağlı TTL (yaşam süresi) desteği; süresi dolan kayıtlar erişimde tembel (lazy) olarak temizlenir",
+    "Enjekte edilebilir saat (clock) fonksiyonu sayesinde sleep kullanmadan deterministik zaman testleri",
+    "Hit, miss, eviction ve expiration sayaçlarını veren istatistik API'si (hit ratio dahil)",
+    "@cached(maxsize, ttl) memoization dekoratörü: hashlenebilir argümanlar için anahtar üretimi ve cache_info()/cache_clear()",
+    "Dunder metotlar: __len__, __contains__, __getitem__, __setitem__, __delitem__, __iter__ (en yeniden en eskiye)",
+    "Tip ipuçları (generics) ve geçersiz kapasite/TTL için net hata mesajları",
+    "pytest ile kapsamlı testler: sınır durumları (kapasite 1, aynı anahtarı güncelleme, süresi dolma anı) ve rastgele işlemlerle referans model karşılaştırması",
+    "Küçük bir benchmark betiği: kendi implementasyonu ile functools.lru_cache ve OrderedDict tabanlı sürümün karşılaştırılması"
+  ],
+  "concepts": [
+    "Hash map ve çift bağlı listenin birleşimiyle O(1) veri yapısı tasarımı",
+    "Sentinel (baş/son bekçi) düğümlerle sınır durumlarını sadeleştirme",
+    "Önbellek tahliye politikaları ve LRU mantığı",
+    "Tembel (lazy) süre dolumu ile aktif temizlik arasındaki ödünleşim",
+    "Bağımlılık enjeksiyonu ile test edilebilir zaman yönetimi",
+    "Python generics, tip ipuçları ve dunder metotlarla Pythonic API tasarımı",
+    "Dekoratörler ve memoization",
+    "Property-based/rastgele testle referans modele karşı doğrulama",
+    "Amortize ve asimptotik karmaşıklık analizi ile basit performans ölçümü"
+  ],
+  "stretch_goals": [
+    "threading.RLock ile thread-safe sürüm ve eşzamanlılık testleri",
+    "Arka planda süresi dolanları temizleyen min-heap tabanlı aktif expiry mekanizması",
+    "LFU veya ARC gibi alternatif tahliye politikaları ve ortak bir arayüz (strateji deseni)",
+    "Önbelleği JSON olarak diske kaydetme/geri yükleme (TTL'leri koruyarak)",
+    "asyncio uyumlu @cached dekoratörü",
+    "Hypothesis ile gerçek property-based testler",
+    "Farklı iş yüklerinde (Zipf dağılımı) hit oranı simülasyonu ve grafik çıktısı"
+  ],
+  "language": "python",
+  "category": "algoritma-veri-yapilari",
+  "difficulty": 1
+}

@@ -1,0 +1,2 @@
+# lruttl has no third-party runtime dependencies (standard library only).
+# Test runner (pytest) is provided by the environment and intentionally not listed.
