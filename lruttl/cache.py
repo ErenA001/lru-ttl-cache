@@ -154,6 +154,26 @@ class LRUCache(Generic[K, V]):
             return default
         return node.value
 
+    def ttl_remaining(self, key: K) -> float | None:
+        """Return how long ``key`` has left to live, without side effects.
+
+        Returns ``None`` for a live entry that never expires, otherwise the
+        remaining time in clock units (always > 0 for a live entry).
+
+        Like :meth:`peek`, this changes neither recency nor statistics and does
+        not remove an expired entry.
+
+        Raises:
+            KeyError: if the key is absent or already expired.
+        """
+        node = self._map.get(key)
+        now = self._clock()
+        if node is None or self._is_expired(node, now):
+            raise KeyError(key)
+        if node.expires_at is None:
+            return None
+        return node.expires_at - now
+
     def put(self, key: K, value: V, ttl: float | None | _Unset = UNSET) -> None:
         """Insert or update ``key``.
 

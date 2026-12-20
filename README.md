@@ -7,6 +7,7 @@ A from-scratch Python **LRU cache** built on a hash map and a hand-written doubl
 - O(1) `get`, `put`, `delete` (dict + doubly linked list with sentinel nodes)
 - Automatic eviction of the least recently used entry when full
 - Optional TTL (cache-wide default, overridable per entry); lazy expiry on access plus an explicit `purge_expired()`
+- `ttl_remaining(key)` to inspect how long an entry has left, without side effects
 - Injectable clock, so time-based tests are deterministic and never `sleep`
 - Statistics: hits, misses, evictions, expirations, hit ratio
 - `@cached(maxsize, ttl)` decorator with `cache_info()` / `cache_clear()`
@@ -65,6 +66,11 @@ cache.get("a")                             # 1 (and "a" is now most recent)
 list(cache)                                # keys, most recent first
 cache.stats().hit_ratio                    # e.g. 1.0
 
+# How long does an entry have left? (no side effects: recency and stats untouched)
+cache.ttl_remaining("session")             # e.g. 4.98 seconds
+cache.ttl_remaining("pinned")              # None -> never expires
+# Raises KeyError if the key is absent or already expired.
+
 # Deterministic time in tests:
 class Clock:
     now = 0.0
@@ -73,6 +79,8 @@ class Clock:
 clock = Clock()
 c = LRUCache(10, ttl=10, clock=clock)
 c.put("k", "v")
+clock.now = 4
+assert c.ttl_remaining("k") == 6
 clock.now = 10                             # exactly at the deadline -> expired
 assert c.get("k") is None
 
@@ -87,6 +95,7 @@ Semantics worth knowing:
 
 - An entry is expired when `clock() >= stored_at + ttl`.
 - Reads do not extend a TTL; writing the key again does.
+- `peek`, `in` and `ttl_remaining` never change recency or hit/miss counters. (`in` and `get` remove an expired entry they touch; `peek` and `ttl_remaining` do not.)
 - Expiry is lazy: `len(cache)` counts expired-but-untouched entries until they are accessed, evicted or purged via `purge_expired()`.
 - The cache is not thread-safe.
 
